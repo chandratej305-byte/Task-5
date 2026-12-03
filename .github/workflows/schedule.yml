@@ -1,0 +1,34 @@
+name: Weekly Superstore KPI Pipeline
+
+on:
+  schedule:
+    # Runs every Sunday at 00:00 UTC
+    - cron: '0 0 * * 0'
+  # Allows you to run the workflow manually for testing
+  workflow_dispatch:
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pandas openpyxl
+
+      - name: Run KPI pipeline
+        run: python pipeline.py
+
+      - name: Commit updated report
+        run: |
+          git config --local user.email "github-actions[bot]@://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add processed_superstore.csv Superstore_KPI_Report.xlsx
+          git commit -m "Auto-update KPI report" || exit 0
+          git push
